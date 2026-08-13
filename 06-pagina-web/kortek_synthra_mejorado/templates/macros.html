@@ -1,0 +1,11 @@
+{% macro prod_img(p) %}
+<div class="img-wrap">
+{% if p.imagen and p.imagen != "default.png" %}
+<img src="/static/uploads/{{ p.imagen }}" style="max-height:160px; max-width:90%; object-fit:contain; padding:8px;">
+{% else %}
+<span style="font-size:4rem;">
+{% if "Laptop" in p.nombre %} {% elif "iPhone" in p.nombre or "Galaxy" in p.nombre or "Xiaomi" in p.nombre %}📱{% elif "PC" in p.nombre or "Escritorio" in p.nombre %}🖥️{% elif "Monitor" in p.nombre %}🖥️{% elif "Mouse" in p.nombre %}🖱️{% elif "Teclado" in p.nombre %}⌨️{% elif "Audí" in p.nombre %}🎧{% else %}📦{% endif %}
+</span>
+{% endif %}
+</div>
+{% endmacro %}

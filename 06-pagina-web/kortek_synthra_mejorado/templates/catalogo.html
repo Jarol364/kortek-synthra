@@ -1,0 +1,162 @@
+{% extends 'base.html' %}
+{% macro product_card(p) %}
+<div class="product-card">
+    <div class="img-wrap" style="overflow:hidden;">
+        {% if p.imagen and p.imagen != 'default.png' %}
+        <img src="/static/uploads/{{ p.imagen }}" class="product-thumb-img" alt="{{ p.nombre }}">
+        {% else %}
+        <span style="font-size:4.6rem;">{{ p.nombre|product_icon }}</span>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <div class="badge-cat-ks">{{ p.categoria_nombre }}</div>
+        <div class="prod-name">{{ p.nombre }}</div>
+        <div class="prod-price">{{ p.precio|money }}</div>
+        <div class="prod-stock {{ 'stock-ok' if p.stock > p.stock_minimo else 'stock-low' }}">
+            <i class="bi bi-circle-fill" style="font-size:.5rem;"></i>
+            {{ p.stock }} unidades disponibles
+        </div>
+        <a href="{{ url_for('producto_detalle', id=p.id) }}" class="btn-detail">Ver detalle</a>
+        {% if session.usuario_id and p.stock > 0 and session.rol != 'administrador' %}
+        <form action="{{ url_for('agregar_carrito', id=p.id) }}" method="POST">
+            {{ csrf_field() }}
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <button class="btn-add"><i class="bi bi-cart-plus me-1"></i>Agregar al carrito</button>
+        </form>
+        {% elif not session.usuario_id %}
+        <a href="{{ url_for('login', next=request.full_path) }}" class="btn-add text-center d-block text-decoration-none">
+            <i class="bi bi-lock me-1"></i>Inicia sesión para comprar
+        </a>
+        {% elif p.stock == 0 %}
+        <button class="btn-add" style="background:#ccc;" disabled>Agotado</button>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}
+
+{% block title %}Catálogo — Kortek Synthra{% endblock %}
+{% block content %}
+<div style="background:#f0f2f5;" class="pb-5">
+<div class="container pt-3">
+    <nav aria-label="breadcrumb" class="breadcrumb-ks">
+        <ol class="breadcrumb mb-0">
+            <li class="breadcrumb-item"><a href="{{ url_for('index') }}">Inicio</a></li>
+            <li class="breadcrumb-item active">Catálogo</li>
+        </ol>
+    </nav>
+
+    <div class="row g-3">
+        <div class="col-md-3">
+            <div class="sidebar-filter mb-3">
+                <h6>Categorías</h6>
+                <a href="{{ url_for('catalogo') }}" class="filter-item d-flex text-decoration-none {{ 'active-filter' if not categoria_id }}">
+                    <span>Todas</span>
+                    <span class="count">{{ total_resultados if not categoria_id else '' }}</span>
+                </a>
+                {% for c in categorias %}
+                <a href="{{ url_for('catalogo', categoria=c.id, orden=orden) }}" class="filter-item d-flex text-decoration-none {{ 'active-filter' if categoria_id == c.id|string }}">
+                    <span>{{ c.nombre }}</span>
+                    <span class="count">{{ c.product_count }}</span>
+                </a>
+                {% endfor %}
+            </div>
+
+            <div class="sidebar-filter">
+                <h6>Filtrar productos</h6>
+                <form method="GET" class="d-flex flex-column gap-3">
+                    {% if categoria_id %}<input type="hidden" name="categoria" value="{{ categoria_id }}">{% endif %}
+                    <div>
+                        <label class="form-label">Buscar</label>
+                        <input type="text" name="q" class="form-control form-control-sm" placeholder="Nombre o descripción" value="{{ busqueda }}">
+                    </div>
+                    <div class="row g-2">
+                        <div class="col-6">
+                            <label class="form-label">Desde</label>
+                            <input type="number" name="precio_min" class="form-control form-control-sm" min="0" value="{{ precio_min }}" placeholder="₡ min">
+                        </div>
+                        <div class="col-6">
+                            <label class="form-label">Hasta</label>
+                            <input type="number" name="precio_max" class="form-control form-control-sm" min="0" value="{{ precio_max }}" placeholder="₡ max">
+                        </div>
+                    </div>
+                    <div>
+                        <label class="form-label">Disponibilidad</label>
+                        <select name="stock" class="form-select form-select-sm">
+                            <option value="" {{ 'selected' if not stock }}>Todos</option>
+                            <option value="disponible" {{ 'selected' if stock == 'disponible' }}>Solo disponibles</option>
+                            <option value="bajo" {{ 'selected' if stock == 'bajo' }}>Últimas unidades</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label">Ordenar por</label>
+                        <select name="orden" class="form-select form-select-sm">
+                            <option value="nombre" {{ 'selected' if orden == 'nombre' }}>Nombre</option>
+                            <option value="recientes" {{ 'selected' if orden == 'recientes' }}>Más recientes</option>
+                            <option value="precio_asc" {{ 'selected' if orden == 'precio_asc' }}>Menor precio</option>
+                            <option value="precio_desc" {{ 'selected' if orden == 'precio_desc' }}>Mayor precio</option>
+                            <option value="stock" {{ 'selected' if orden == 'stock' }}>Más stock</option>
+                        </select>
+                    </div>
+                    <button class="btn-add" type="submit"><i class="bi bi-funnel me-1"></i>Aplicar filtros</button>
+                    <a href="{{ url_for('catalogo') }}" class="btn-detail text-center text-decoration-none">Limpiar filtros</a>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-md-9">
+            <div style="background:linear-gradient(135deg,var(--ks-navy),var(--ks-blue)); border-radius:8px; padding:20px 30px; color:#fff; margin-bottom:16px; display:flex; align-items:center; justify-content:space-between; gap:18px;">
+                <div>
+                    <h4 style="font-weight:900; margin-bottom:4px;">
+                        {% if categoria_actual %}{{ categoria_actual.nombre }}
+                        {% elif busqueda %}Resultados para "{{ busqueda }}"
+                        {% else %}Catálogo completo{% endif %}
+                    </h4>
+                    <p style="color:#9be1ff; margin-bottom:0; font-size:.88rem;">{{ total_resultados }} producto(s) encontrados</p>
+                </div>
+                <div style="font-size:3rem; opacity:.35;">{{ (categoria_actual.nombre if categoria_actual else 'Producto')|product_icon }}</div>
+            </div>
+
+            {% if not productos %}
+            <div class="card-ks text-center py-5">
+                <div style="font-size:4rem;">🔍</div>
+                <h4 style="color:var(--ks-navy);" class="mt-3">No se encontraron productos</h4>
+                <p style="color:var(--ks-muted);">Prueba con otro precio, categoría o término de búsqueda.</p>
+                <a href="{{ url_for('catalogo') }}" class="btn-hero" style="display:inline-block;">Ver todos los productos</a>
+            </div>
+            {% else %}
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="section-title-ks mb-0">Productos</h2>
+                <span style="color:var(--ks-muted); font-size:.85rem;">Página {{ page }} de {{ total_pages }}</span>
+            </div>
+
+            <div class="row g-3">
+                {% for p in productos %}
+                <div class="col-6 col-md-4">
+                    {{ product_card(p) }}
+                </div>
+                {% endfor %}
+            </div>
+
+            {% if total_pages > 1 %}
+            <nav class="mt-4" aria-label="Paginación de catálogo">
+                <ul class="pagination justify-content-center">
+                    <li class="page-item {{ 'disabled' if page <= 1 }}">
+                        <a class="page-link" href="{{ url_for('catalogo', categoria=categoria_id, q=busqueda, precio_min=precio_min, precio_max=precio_max, stock=stock, orden=orden, page=page-1) }}">Anterior</a>
+                    </li>
+                    {% for n in range(1, total_pages + 1) %}
+                    <li class="page-item {{ 'active' if n == page }}">
+                        <a class="page-link" href="{{ url_for('catalogo', categoria=categoria_id, q=busqueda, precio_min=precio_min, precio_max=precio_max, stock=stock, orden=orden, page=n) }}">{{ n }}</a>
+                    </li>
+                    {% endfor %}
+                    <li class="page-item {{ 'disabled' if page >= total_pages }}">
+                        <a class="page-link" href="{{ url_for('catalogo', categoria=categoria_id, q=busqueda, precio_min=precio_min, precio_max=precio_max, stock=stock, orden=orden, page=page+1) }}">Siguiente</a>
+                    </li>
+                </ul>
+            </nav>
+            {% endif %}
+            {% endif %}
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

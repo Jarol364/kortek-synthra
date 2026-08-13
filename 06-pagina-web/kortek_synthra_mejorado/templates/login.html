@@ -1,0 +1,50 @@
+{% extends 'base.html' %}
+{% block title %}Iniciar Sesión — Kortek Synthra{% endblock %}
+{% block content %}
+<div style="background:#f0f2f5;" class="py-5">
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card-ks p-4">
+                <div class="text-center mb-4">
+                    <div style="font-size:2.5rem;"></div>
+                    <h4 style="color:var(--ks-navy); font-weight:800;">Iniciar Sesión</h4>
+                    <p style="color:var(--ks-muted); font-size:.88rem;">Accede a tu cuenta de Kortek Synthra</p>
+                </div>
+                <form method="POST">
+                    {{ csrf_field() }}
+                    <input type="hidden" name="next" value="{{ next }}">
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-envelope"></i></span>
+                            <input type="email" name="correo" class="form-control" placeholder="correo@ejemplo.com" required>
+                        </div>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Contraseña</label>
+                        <div class="input-group">
+                            <span class="input-group-text"><i class="bi bi-lock"></i></span>
+                            <input type="password" name="contrasena" class="form-control" placeholder="••••••••" required>
+                        </div>
+                    </div>
+                    <button type="submit" class="btn-add w-100 py-2 mb-3" style="font-size:1rem;">
+                        <i class="bi bi-box-arrow-in-right me-2"></i>Iniciar sesión
+                    </button>
+                </form>
+                <hr>
+                <p class="text-center mb-3" style="font-size:.85rem; color:var(--ks-muted);">
+                    ¿No tienes cuenta?
+                    <a href="{{ url_for('registro') }}" style="color:var(--ks-cyan); font-weight:600;">Regístrate aquí</a>
+                </p>
+                <div style="background:#f8f9fa; border:1px solid var(--ks-border); border-radius:4px; padding:12px; font-size:.8rem; color:var(--ks-muted);">
+                    <p class="mb-1 fw-bold" style="color:var(--ks-navy);">Cuentas de prueba:</p>
+                    <p class="mb-0"> Admin: admin@korteksynthra.com / admin123</p>
+                    <p class="mb-0"> Cliente: cliente@gmail.com / cliente123</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

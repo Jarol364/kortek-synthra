@@ -1,0 +1,46 @@
+{% extends 'base.html' %}
+{% block title %}Mis Pedidos — Kortek Synthra{% endblock %}
+{% block content %}
+<div style="background:#f0f2f5;" class="pb-5">
+<div class="container pt-3">
+    <h2 class="section-title-ks">Mis pedidos</h2>
+    {% if not pedidos %}
+    <div class="card-ks text-center py-5">
+        <div style="font-size:4rem;"></div>
+        <h4 style="color:var(--ks-navy);" class="mt-3">Aún no tienes pedidos</h4>
+        <p style="color:var(--ks-muted);">¡Explora el catálogo y haz tu primera compra!</p>
+        <a href="{{ url_for('catalogo') }}" class="btn-hero" style="display:inline-block; margin-top:10px;">Ir al catálogo</a>
+    </div>
+    {% else %}
+    <div class="card-ks">
+        <table class="table-ks w-100">
+            <thead>
+                <tr>
+                    <th># Pedido</th>
+                    <th>Factura</th>
+                    <th>Total</th>
+                    <th>Estado</th>
+                    <th>Fecha</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for p in pedidos %}
+                <tr>
+                    <td style="font-weight:700; color:var(--ks-navy);">#{{ p.id }}</td>
+                    <td style="color:var(--ks-cyan); font-weight:600;">{{ p.numero_factura or '—' }}</td>
+                    <td style="font-weight:700; color:var(--ks-price);">₡{{ "{:,.0f}".format(p.total) }}</td>
+                    <td>
+                        <span class="badge {{ 'bg-success' if p.estado == 'confirmado' else 'bg-warning text-dark' if p.estado == 'pendiente' else 'bg-danger' }}">
+                            {{ p.estado|upper }}
+                        </span>
+                    </td>
+                    <td style="color:var(--ks-muted); font-size:.85rem;">{{ p.fecha }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% endif %}
+</div>
+</div>
+{% endblock %}

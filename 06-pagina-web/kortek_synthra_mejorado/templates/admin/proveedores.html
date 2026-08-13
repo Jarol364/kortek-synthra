@@ -1,0 +1,27 @@
+{% extends 'base.html' %}
+{% block title %}Proveedores — Admin Kortek Synthra{% endblock %}
+{% block content %}
+<div style="background:#f0f2f5;" class="pb-5">
+<div class="container pt-3">
+    <h2 class="section-title-ks">Gestión de Proveedores</h2>
+    <div class="card-ks">
+        <table class="table-ks w-100">
+            <thead>
+                <tr><th>Nombre</th><th>Teléfono</th><th>Correo</th><th>Dirección</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+                {% for p in proveedores %}
+                <tr>
+                    <td style="font-weight:700; color:var(--ks-navy);">{{ p.nombre }}</td>
+                    <td style="color:var(--ks-muted);">{{ p.telefono }}</td>
+                    <td style="color:var(--ks-muted); font-size:.85rem;">{{ p.correo }}</td>
+                    <td style="color:var(--ks-muted); font-size:.85rem;">{{ p.direccion }}</td>
+                    <td><span class="badge {{ 'bg-success' if p.activo else 'bg-secondary' }}">{{ 'Activo' if p.activo else 'Inactivo' }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+</div>
+{% endblock %}

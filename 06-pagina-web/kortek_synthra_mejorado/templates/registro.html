@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% block title %}Crear cuenta — Kortek Synthra{% endblock %}
+{% block content %}
+<div style="background:#f0f2f5;" class="py-5">
+<div class="container">
+    <div class="row justify-content-center">
+        <div class="col-md-5">
+            <div class="card-ks p-4">
+                <div class="text-center mb-4">
+                    <div style="font-size:2.5rem;"></div>
+                    <h4 style="color:var(--ks-navy); font-weight:800;">Crear cuenta</h4>
+                    <p style="color:var(--ks-muted); font-size:.88rem;">Regístrate para comprar en Kortek Synthra</p>
+                </div>
+                <form method="POST">
+                    {{ csrf_field() }}
+                    <div class="mb-3">
+                        <label class="form-label">Nombre completo</label>
+                        <input type="text" name="nombre" class="form-control" placeholder="Tu nombre completo" required>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Correo electrónico</label>
+                        <input type="email" name="correo" class="form-control" placeholder="correo@ejemplo.com" required>
+                    </div>
+                    <div class="mb-4">
+                        <label class="form-label">Contraseña</label>
+                        <input type="password" name="contrasena" class="form-control" placeholder="Mínimo 6 caracteres" required minlength="6">
+                    </div>
+                    <button type="submit" class="btn-add w-100 py-2 mb-3" style="font-size:1rem;">
+                        <i class="bi bi-person-plus me-2"></i>Crear cuenta
+                    </button>
+                </form>
+                <hr>
+                <p class="text-center mb-0" style="font-size:.85rem; color:var(--ks-muted);">
+                    ¿Ya tienes cuenta?
+                    <a href="{{ url_for('login') }}" style="color:var(--ks-cyan); font-weight:600;">Inicia sesión</a>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

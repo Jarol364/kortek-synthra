@@ -1,0 +1,88 @@
+{% extends 'base.html' %}
+{% block title %}Carrito — Kortek Synthra{% endblock %}
+{% block content %}
+<div style="background:#f0f2f5;" class="pb-5">
+<div class="container pt-3">
+    <h2 class="section-title-ks">Mi carrito de compras</h2>
+    {% if not items %}
+    <div class="card-ks text-center py-5">
+        <div style="font-size:5rem;"></div>
+        <h4 style="color:var(--ks-navy);" class="mt-3">Tu carrito está vacío</h4>
+        <p style="color:var(--ks-muted);">Agrega productos del catálogo para continuar.</p>
+        <a href="{{ url_for('catalogo') }}" class="btn-hero" style="display:inline-block; margin-top:10px;">Ir al catálogo</a>
+    </div>
+    {% else %}
+    <div class="row g-4">
+        <div class="col-lg-8">
+            {% for item in items %}
+            <div class="card-ks p-3 mb-3 d-flex align-items-center gap-3 flex-wrap flex-md-nowrap">
+                <div style="min-width:86px; width:86px; height:86px; display:flex; align-items:center; justify-content:center; background:#f8f9fa; border-radius:6px; overflow:hidden;">
+                    {% if item.producto.imagen and item.producto.imagen != 'default.png' %}
+                    <img src="/static/uploads/{{ item.producto.imagen }}" style="max-width:80px; max-height:80px; object-fit:contain;" alt="{{ item.producto.nombre }}">
+                    {% else %}
+                    <span style="font-size:3rem;">{{ item.producto.nombre|product_icon }}</span>
+                    {% endif %}
+                </div>
+                <div class="flex-grow-1">
+                    <h6 style="color:var(--ks-navy); font-weight:800;" class="mb-1">{{ item.producto.nombre }}</h6>
+                    <p style="color:var(--ks-muted); font-size:.85rem;" class="mb-2">
+                        {{ item.producto.precio|money }} por unidad
+                    </p>
+                    <form action="{{ url_for('actualizar_carrito', id=item.producto.id) }}" method="POST" class="d-flex gap-2 align-items-center">
+                        {{ csrf_field() }}
+                        <label class="form-label mb-0">Cantidad</label>
+                        <input type="number" name="cantidad" class="form-control form-control-sm" value="{{ item.cantidad }}" min="0" max="{{ item.producto.stock }}" style="width:86px;">
+                        <button class="btn btn-sm btn-outline-primary" type="submit">Actualizar</button>
+                    </form>
+                </div>
+                <div class="text-end ms-auto">
+                    <div style="font-size:1.2rem; font-weight:800; color:var(--ks-price);">{{ item.subtotal|money }}</div>
+                    <form action="{{ url_for('eliminar_carrito', id=item.producto.id) }}" method="POST" class="mt-1">
+                        {{ csrf_field() }}
+                        <button type="submit" style="color:#dc3545; font-size:.82rem; text-decoration:none; background:none; border:0; padding:0;">
+                            <i class="bi bi-trash"></i> Eliminar
+                        </button>
+                    </form>
+                </div>
+            </div>
+            {% endfor %}
+            <a href="{{ url_for('catalogo') }}" style="color:var(--ks-cyan); font-size:.88rem; text-decoration:none; font-weight:700;">
+                <i class="bi bi-arrow-left me-1"></i>Seguir comprando
+            </a>
+        </div>
+        <div class="col-lg-4">
+            <div class="card-ks p-4 sticky-top" style="top:20px;">
+                <h5 style="color:var(--ks-navy); font-weight:800; border-bottom:2px solid var(--ks-cyan); padding-bottom:10px;">Resumen del pedido</h5>
+                <div class="d-flex justify-content-between mb-2" style="font-size:.9rem; color:var(--ks-muted);">
+                    <span>Productos</span>
+                    <span>{{ items|length }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-2" style="font-size:.9rem; color:var(--ks-muted);">
+                    <span>Subtotal</span>
+                    <span>{{ total|money }}</span>
+                </div>
+                <div class="d-flex justify-content-between mb-3" style="font-size:.85rem; color:var(--ks-muted);">
+                    <span>Envío</span>
+                    <span style="color:#198754; font-weight:700;">Coordinado</span>
+                </div>
+                <hr>
+                <div class="d-flex justify-content-between mb-3">
+                    <span style="font-weight:800; font-size:1rem;">TOTAL</span>
+                    <span style="font-size:1.4rem; font-weight:900; color:var(--ks-price);">{{ total|money }}</span>
+                </div>
+                <form action="{{ url_for('confirmar_pedido') }}" method="POST">
+                    {{ csrf_field() }}
+                    <button type="submit" class="btn-add w-100 py-3" style="font-size:1rem;">
+                        <i class="bi bi-check-circle me-2"></i>CONFIRMAR PEDIDO
+                    </button>
+                </form>
+                <p style="color:var(--ks-muted); font-size:.78rem;" class="mt-3 mb-0">
+                    Al confirmar, se descuenta el inventario y se genera una factura interna.
+                </p>
+            </div>
+        </div>
+    </div>
+    {% endif %}
+</div>
+</div>
+{% endblock %}

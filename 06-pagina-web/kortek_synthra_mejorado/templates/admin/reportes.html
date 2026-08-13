@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+{% block title %}Reportes — Admin Kortek Synthra{% endblock %}
+{% block content %}
+<div style="background:#f0f2f5;" class="pb-5">
+<div class="container pt-3">
+    <h2 class="section-title-ks">Reportes de Ventas</h2>
+    <div class="row g-4">
+        <div class="col-md-6">
+            <div class="card-ks p-4">
+                <h5 style="color:var(--ks-navy); font-weight:700; border-bottom:2px solid var(--ks-cyan); padding-bottom:8px; margin-bottom:16px;">
+                     Ventas por mes
+                </h5>
+                {% if ventas_mes %}
+                <table class="table-ks w-100">
+                    <thead><tr><th>Mes</th><th>Pedidos</th><th>Total</th></tr></thead>
+                    <tbody>
+                        {% for v in ventas_mes %}
+                        <tr>
+                            <td style="font-weight:600;">{{ v.mes }}</td>
+                            <td style="color:var(--ks-muted);">{{ v.pedidos }}</td>
+                            <td style="color:var(--ks-price); font-weight:700;">₡{{ "{:,.0f}".format(v.total) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color:var(--ks-muted); text-align:center; padding:20px 0;">No hay datos de ventas aún.</p>
+                {% endif %}
+            </div>
+        </div>
+        <div class="col-md-6">
+            <div class="card-ks p-4">
+                <h5 style="color:var(--ks-navy); font-weight:700; border-bottom:2px solid #ffc107; padding-bottom:8px; margin-bottom:16px;">
+                     Top 5 productos más vendidos
+                </h5>
+                {% if top_productos %}
+                <table class="table-ks w-100">
+                    <thead><tr><th>Producto</th><th>Vendidos</th><th>Ingresos</th></tr></thead>
+                    <tbody>
+                        {% for p in top_productos %}
+                        <tr>
+                            <td style="font-size:.85rem; font-weight:600; color:var(--ks-navy);">{{ p.nombre }}</td>
+                            <td style="color:var(--ks-muted);">{{ p.vendidos }}</td>
+                            <td style="color:var(--ks-price); font-weight:700;">₡{{ "{:,.0f}".format(p.ingresos) }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+                {% else %}
+                <p style="color:var(--ks-muted); text-align:center; padding:20px 0;">No hay ventas registradas aún.</p>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}

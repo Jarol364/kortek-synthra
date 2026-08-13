@@ -1,0 +1,204 @@
+{% extends 'base.html' %}
+{% macro product_card(p, compact=False) %}
+<div class="product-card">
+    <div class="img-wrap" style="overflow:hidden; position:relative;">
+        {% if compact and p.stock <= p.stock_minimo %}
+        <span class="deal-ribbon">Últimas</span>
+        {% endif %}
+        {% if p.imagen and p.imagen != 'default.png' %}
+        <img src="/static/uploads/{{ p.imagen }}" class="product-thumb-img" alt="{{ p.nombre }}">
+        {% else %}
+        <span style="font-size:4.6rem;">{{ p.nombre|product_icon }}</span>
+        {% endif %}
+    </div>
+    <div class="card-body">
+        <div class="badge-cat-ks">{{ p.categoria_nombre }}</div>
+        <div class="prod-name">{{ p.nombre }}</div>
+        <div class="prod-price">{{ p.precio|money }}</div>
+        <div class="prod-stock {{ 'stock-ok' if p.stock > p.stock_minimo else 'stock-low' }}">
+            <i class="bi bi-circle-fill" style="font-size:.5rem;"></i>
+            {{ 'Disponible' if p.stock > 0 else 'Agotado' }} ({{ p.stock }} uds.)
+        </div>
+        <a href="{{ url_for('producto_detalle', id=p.id) }}" class="btn-detail">Ver detalle</a>
+        {% if session.usuario_id and p.stock > 0 and session.rol != 'administrador' %}
+        <form action="{{ url_for('agregar_carrito', id=p.id) }}" method="POST">
+            {{ csrf_field() }}
+            <input type="hidden" name="next" value="{{ request.full_path }}">
+            <button class="btn-add"><i class="bi bi-cart-plus me-1"></i>Agregar al carrito</button>
+        </form>
+        {% elif not session.usuario_id %}
+        <a href="{{ url_for('login', next=request.path) }}" class="btn-add text-center d-block text-decoration-none">
+            <i class="bi bi-lock me-1"></i>Inicia sesión para comprar
+        </a>
+        {% elif p.stock == 0 %}
+        <button class="btn-add" style="background:#ccc;" disabled>Agotado</button>
+        {% endif %}
+    </div>
+</div>
+{% endmacro %}
+
+{% block title %}Kortek Synthra — Tecnología de calidad en Costa Rica{% endblock %}
+{% block content %}
+<div style="background:#f0f2f5;" class="pb-5">
+<div class="container pt-3">
+
+    <div class="hero-banner mb-4">
+        <div style="position:relative; z-index:1; max-width:560px;">
+            <div class="hero-badge"><i class="bi bi-stars me-1"></i> Tecnología lista para comprar</div>
+            <h1 class="hero-title">Equipos, accesorios<br><span>y soporte local</span></h1>
+            <p class="hero-subtitle">Compra laptops, celulares, periféricos y accesorios con inventario visible, garantía y atención desde Alajuela.</p>
+            <div class="d-flex gap-3 flex-wrap align-items-center">
+                <a href="{{ url_for('catalogo') }}" class="btn-hero">Comprar ahora</a>
+                <a href="{{ url_for('catalogo', stock='bajo', orden='precio_asc') }}" style="color:#00aaff; text-decoration:none; font-weight:700;">
+                    <i class="bi bi-lightning-charge"></i> Ver últimas unidades
+                </a>
+            </div>
+        </div>
+        <div class="hero-icon"></div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="mini-stat">
+                <div class="num">{{ stats.productos }}+</div>
+                <div class="label">Productos activos</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="mini-stat">
+                <div class="num">{{ stats.categorias }}</div>
+                <div class="label">Categorías tech</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="mini-stat">
+                <div class="num">24-48h</div>
+                <div class="label">Entrega estimada</div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="mini-stat">
+                <div class="num">{{ stats.proveedores }}</div>
+                <div class="label">Proveedores activos</div>
+            </div>
+        </div>
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="info-banner">
+                <i class="bi bi-shield-check"></i>
+                <div>
+                    <div class="ib-title">Garantía oficial</div>
+                    <div class="ib-sub">Productos respaldados por proveedor</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="info-banner">
+                <i class="bi bi-truck"></i>
+                <div>
+                    <div class="ib-title">Entrega rápida</div>
+                    <div class="ib-sub">Cobertura dentro de Costa Rica</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="info-banner">
+                <i class="bi bi-headset"></i>
+                <div>
+                    <div class="ib-title">Asesoría antes de comprar</div>
+                    <div class="ib-sub">Te ayudamos a elegir el equipo correcto</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <h2 class="section-title-ks">Compra por categoría</h2>
+    <div class="row g-3 mb-4">
+        {% for cat in categorias %}
+        <div class="col-6 col-md-2">
+            <a href="{{ url_for('catalogo', categoria=cat.id) }}" class="cat-card">
+                <div class="cat-icon">{{ cat.nombre|product_icon }}</div>
+                <div class="cat-name">{{ cat.nombre }}</div>
+                <div style="color:var(--ks-muted); font-size:.72rem; margin-top:4px;">{{ cat.product_count }} producto(s)</div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-3 mb-4">
+        <div class="col-md-4">
+            <div class="promo-card">
+                <div class="promo-icon"></div>
+                <p style="color:var(--ks-cyan); font-size:.78rem; font-weight:800; text-transform:uppercase; margin-bottom:6px;">Para trabajo</p>
+                <h4 style="color:var(--ks-navy); font-weight:800;">Laptops y PCs listas para oficina</h4>
+                <p style="color:var(--ks-muted); font-size:.88rem;">Equipos para productividad, clases virtuales y punto de venta.</p>
+                <a href="{{ url_for('catalogo', q='Laptop') }}" class="btn-detail text-center text-decoration-none">Ver opciones</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="promo-card">
+                <div class="promo-icon"></div>
+                <p style="color:var(--ks-cyan); font-size:.78rem; font-weight:800; text-transform:uppercase; margin-bottom:6px;">Movilidad</p>
+                <h4 style="color:var(--ks-navy); font-weight:800;">Celulares para todos los presupuestos</h4>
+                <p style="color:var(--ks-muted); font-size:.88rem;">Compara marcas, precios y disponibilidad antes de visitar la tienda.</p>
+                <a href="{{ url_for('catalogo', categoria=3) }}" class="btn-detail text-center text-decoration-none">Ver celulares</a>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="promo-card">
+                <div class="promo-icon"></div>
+                <p style="color:var(--ks-cyan); font-size:.78rem; font-weight:800; text-transform:uppercase; margin-bottom:6px;">Setup completo</p>
+                <h4 style="color:var(--ks-navy); font-weight:800;">Accesorios y periféricos</h4>
+                <p style="color:var(--ks-muted); font-size:.88rem;">Mouse, teclados, audífonos y monitores para completar tu espacio.</p>
+                <a href="{{ url_for('catalogo', categoria=4) }}" class="btn-detail text-center text-decoration-none">Ver accesorios</a>
+            </div>
+        </div>
+    </div>
+
+    {% if liquidacion %}
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="section-title-ks mb-0">Últimas unidades</h2>
+        <a href="{{ url_for('catalogo', stock='bajo') }}" style="color:var(--ks-cyan); font-size:.88rem; text-decoration:none; font-weight:700;">
+            Ver todas <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    <div class="row g-3 mb-4">
+        {% for p in liquidacion %}
+        <div class="col-6 col-md-3">
+            {{ product_card(p, True) }}
+        </div>
+        {% endfor %}
+    </div>
+    {% endif %}
+
+    <div class="d-flex justify-content-between align-items-center mb-3">
+        <h2 class="section-title-ks mb-0">Productos destacados</h2>
+        <a href="{{ url_for('catalogo', orden='recientes') }}" style="color:var(--ks-cyan); font-size:.88rem; text-decoration:none; font-weight:700;">
+            Ver catálogo <i class="bi bi-arrow-right"></i>
+        </a>
+    </div>
+    <div class="row g-3 mb-4">
+        {% for p in productos %}
+        <div class="col-6 col-md-3">
+            {{ product_card(p) }}
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="promo-band">
+        <div class="row align-items-center g-3">
+            <div class="col-md-8">
+                <h3 style="color:var(--ks-navy); font-weight:900; margin-bottom:6px;">¿Necesitas ayuda para elegir?</h3>
+                <p style="color:var(--ks-muted); margin-bottom:0;">Cuéntanos si buscas estudio, gaming, oficina o accesorios y te orientamos según presupuesto y disponibilidad.</p>
+            </div>
+            <div class="col-md-4 text-md-end">
+                <a href="{{ url_for('catalogo') }}" class="btn-hero">Explorar inventario</a>
+            </div>
+        </div>
+    </div>
+
+</div>
+</div>
+{% endblock %}

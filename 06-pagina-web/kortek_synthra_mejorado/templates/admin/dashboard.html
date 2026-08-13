@@ -1,0 +1,122 @@
+{% extends 'base.html' %}
+{% block title %}Dashboard Admin — Kortek Synthra{% endblock %}
+{% block content %}
+<div style="background:#f0f2f5;" class="pb-5">
+<div class="container pt-3">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2 class="section-title-ks mb-0">Panel de Administración</h2>
+        <span class="badge" style="background:var(--ks-blue); color:#fff; padding:6px 14px; font-size:.82rem;">
+            <i class="bi bi-shield-check me-1"></i>ADMINISTRADOR
+        </span>
+    </div>
+
+    <!-- STATS -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#e8f4ff;"><span style="font-size:1.5rem;"></span></div>
+                <div>
+                    <div class="stat-value">{{ total_productos }}</div>
+                    <div class="stat-label">Productos activos</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#f0e8ff;"><span style="font-size:1.5rem;"></span></div>
+                <div>
+                    <div class="stat-value">{{ total_usuarios }}</div>
+                    <div class="stat-label">Usuarios</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#e8fff0;"><span style="font-size:1.5rem;"></span></div>
+                <div>
+                    <div class="stat-value">{{ total_pedidos }}</div>
+                    <div class="stat-label">Pedidos totales</div>
+                </div>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="stat-card">
+                <div class="stat-icon" style="background:#fffbe8;"><span style="font-size:1.5rem;"></span></div>
+                <div>
+                    <div class="stat-value" style="font-size:1.1rem;">₡{{ "{:,.0f}".format(ventas_total) }}</div>
+                    <div class="stat-label">Ventas totales</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- MENÚ RÁPIDO -->
+    <h2 class="section-title-ks">Gestión del sistema</h2>
+    <div class="row g-3 mb-4">
+        {% for link, icon, label, color in [
+            ('admin_productos','','Productos','#e8f4ff'),
+            ('admin_inventario','','Inventario','#e8fff0'),
+            ('admin_proveedores','','Proveedores','#f0e8ff'),
+            ('admin_usuarios','','Usuarios','#fffbe8'),
+            ('admin_reportes','','Reportes','#ffe8e8')
+        ] %}
+        <div class="col-6 col-md-2">
+            <a href="{{ url_for(link) }}" style="text-decoration:none;">
+                <div class="card-ks p-3 text-center" style="transition:all .2s;">
+                    <div style="font-size:2rem; margin-bottom:6px;">{{ icon }}</div>
+                    <div style="font-size:.82rem; font-weight:700; color:var(--ks-navy);">{{ label }}</div>
+                </div>
+            </a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <div class="row g-3">
+        <!-- ALERTAS -->
+        {% if alertas %}
+        <div class="col-md-6">
+            <div class="card-ks p-4">
+                <h5 style="color:var(--ks-navy); font-weight:700; border-bottom:2px solid #ffc107; padding-bottom:8px; margin-bottom:12px;">
+                    ⚠️ Alertas de stock mínimo
+                </h5>
+                <table class="table-ks w-100">
+                    <thead><tr><th>Producto</th><th>Stock</th><th>Mín.</th></tr></thead>
+                    <tbody>
+                        {% for a in alertas %}
+                        <tr>
+                            <td style="font-size:.85rem;">{{ a.nombre }}</td>
+                            <td class="stock-low fw-bold">{{ a.stock }}</td>
+                            <td style="color:var(--ks-muted);">{{ a.stock_minimo }}</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% endif %}
+
+        <!-- ÚLTIMOS PEDIDOS -->
+        <div class="col-md-{{ '6' if alertas else '12' }}">
+            <div class="card-ks p-4">
+                <h5 style="color:var(--ks-navy); font-weight:700; border-bottom:2px solid var(--ks-cyan); padding-bottom:8px; margin-bottom:12px;">
+                     Últimos pedidos
+                </h5>
+                <table class="table-ks w-100">
+                    <thead><tr><th>#</th><th>Cliente</th><th>Total</th><th>Estado</th></tr></thead>
+                    <tbody>
+                        {% for p in ultimos_pedidos %}
+                        <tr>
+                            <td style="font-weight:700;">#{{ p.id }}</td>
+                            <td style="font-size:.85rem;">{{ p.cliente }}</td>
+                            <td style="color:var(--ks-price); font-weight:700;">₡{{ "{:,.0f}".format(p.total) }}</td>
+                            <td><span class="badge {{ 'bg-success' if p.estado == 'confirmado' else 'bg-warning text-dark' }}">{{ p.estado }}</span></td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+</div>
+{% endblock %}
